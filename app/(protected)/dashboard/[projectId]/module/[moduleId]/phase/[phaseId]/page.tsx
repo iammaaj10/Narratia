@@ -588,15 +588,21 @@ export default function WritingEditorPage() {
     };
   }, [content]);
 
-  // Lock body scroll when mobile menu is open so background page doesn't scroll
+  // Lock background scroll when mobile menu is open (without touching body overflow,
+  // which on iOS/Android also kills scroll inside fixed children like the sidebar)
   useEffect(() => {
+    const root = document.getElementById("phase-page-root");
+    if (!root) return;
     if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
+      root.style.overflow = "hidden";
+      root.style.touchAction = "none";
     } else {
-      document.body.style.overflow = "";
+      root.style.overflow = "";
+      root.style.touchAction = "";
     }
     return () => {
-      document.body.style.overflow = "";
+      root.style.overflow = "";
+      root.style.touchAction = "";
     };
   }, [isMobileMenuOpen]);
 
@@ -634,7 +640,7 @@ export default function WritingEditorPage() {
   }
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 -m-5 sm:-m-6 bg-[#13121a]">
+    <div id="phase-page-root" className="flex flex-col flex-1 h-full min-h-0 -m-5 sm:-m-6 bg-[#13121a]">
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div
@@ -665,7 +671,7 @@ export default function WritingEditorPage() {
           </button>
         </div>
 
-        <div className="p-4 space-y-3 flex-1 overflow-y-auto overscroll-contain touch-pan-y pb-24">
+        <div className="p-4 space-y-3 flex-1 overflow-y-auto overscroll-contain touch-pan-y pb-24" style={{ WebkitOverflowScrolling: "touch" }}>
           {/* Stats */}
           <div className="bg-white/5 rounded-xl p-4 space-y-3">
             <div className="flex justify-between items-center">

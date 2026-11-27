@@ -10,6 +10,28 @@ const ALLOWED_MODELS = new Set([
   "gemini-2.5-flash",
 ]);
 
+// Simple in-memory rate limiter: max 10 requests per user per minute
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT = 10;
+const RATE_WINDOW_MS = 60 * 1000; // 1 minute
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(userId);
+
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(userId, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return true; // allowed
+  }
+
+  if (entry.count >= RATE_LIMIT) {
+    return false; // blocked
+  }
+
+  entry.count++;
+  return true; // allowed
+}
+
 export async function POST(req: NextRequest) {
   // 1️⃣ Guard: API key must be present on server
   const apiKey = process.env.GEMINI_API_KEY;
@@ -39,11 +61,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized. Please log in again." }, { status: 401 });
     }
 
+    // 3️⃣ Rate limit: max 10 AI requests per user per minute
+    if (!checkRateLimit(user.id)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please wait a moment before trying again." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     let { prompt, model: requestedModel = "gemini-2.5-flash" } = body;
 
     if (!prompt || typeof prompt !== "string") {
       return NextResponse.json({ error: "Invalid or empty prompt" }, { status: 400 });
+    }
+
+    // Reject oversized prompts before processing
+    if (prompt.length > 25000) {
+      return NextResponse.json({ error: "Prompt too long (max 25,000 characters)" }, { status: 400 });
     }
 
     // Default to gemini-2.5-flash if invalid model passed
