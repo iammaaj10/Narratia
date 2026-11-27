@@ -641,21 +641,21 @@ export default function WritingEditorPage() {
 
   return (
     <div id="phase-page-root" className="flex flex-col flex-1 h-full min-h-0 -m-5 sm:-m-6 bg-[#13121a]">
-      {/* Mobile / Tablet Menu Overlay */}
+      {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 xl:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
-      {/* Mobile / Tablet Slide-out Menu */}
+      {/* Mobile Slide-out Menu */}
       <div
         className={`
         fixed top-14 right-0 bottom-0 w-[85vw] max-w-80 z-50
         bg-gray-900 backdrop-blur-xl border-l border-white/10
         flex flex-col
-        transform transition-transform duration-300 ease-in-out xl:hidden
+        transform transition-transform duration-300 ease-in-out lg:hidden
         ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"}
       `}
       >
@@ -857,7 +857,7 @@ export default function WritingEditorPage() {
 
             <div className="border-l border-slate-200 dark:border-white/10 pl-1.5 sm:pl-3 min-w-0 flex-1 flex items-center gap-1 sm:gap-2">
               {!isTeam && modulePhases.length > 1 ? (
-                <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 sm:flex-initial">
+                <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 max-sm:flex-1">
                   {(() => {
                     const idx = modulePhases.findIndex((p) => p.id === phaseId);
                     const prevPhase = idx > 0 ? modulePhases[idx - 1] : null;
@@ -874,7 +874,7 @@ export default function WritingEditorPage() {
                           <ChevronLeft className="w-4 h-4" />
                         </button>
 
-                        <div className="relative min-w-[115px] sm:min-w-[170px] flex-1 sm:flex-initial sm:max-w-[240px]">
+                        <div className="relative min-w-[115px] sm:min-w-[160px] max-sm:flex-1 sm:w-auto sm:max-w-[230px]">
                           <select
                             value={phaseId}
                             onChange={(e) => handleSwitchPhase(e.target.value)}
@@ -915,7 +915,7 @@ export default function WritingEditorPage() {
                   title="Edit Phase Title & Description"
                 >
                   <Edit className="w-3 h-3 text-purple-500" />
-                  <span className="hidden md:inline">Edit Scene Info</span>
+                  <span className="hidden xl:inline">Edit Scene Info</span>
                 </button>
               )}
               {module && (
@@ -927,7 +927,7 @@ export default function WritingEditorPage() {
           </div>
 
           {/* Desktop Controls */}
-          <div className="hidden xl:flex items-center gap-1.5 2xl:gap-2.5 shrink-0">
+          <div className="hidden lg:flex items-center gap-1.5 2xl:gap-2.5 shrink-0">
             {/* Live Collaborators */}
             <CollaboratorAvatars collaborators={collaborators} />
 
@@ -1006,7 +1006,7 @@ export default function WritingEditorPage() {
               className="flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-1.5 2xl:py-2 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-transparent rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed font-medium text-xs 2xl:text-sm whitespace-nowrap"
             >
               <RefreshCw className={`w-4 h-4 ${isSyncingMemory ? "animate-spin" : ""}`} />
-              <span>Memory</span>
+              <span className="hidden xl:inline">Memory</span>
             </button>
 
             {/* Continuity Check Button */}
@@ -1075,7 +1075,7 @@ export default function WritingEditorPage() {
           </div>
 
           {/* Mobile & Tablet Header Quick Tools */}
-          <div className="xl:hidden flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="lg:hidden flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Quick Word Count (Tablet+) */}
             <div className="hidden md:flex items-center gap-2 text-xs text-slate-600 dark:text-gray-400 px-2.5 py-1.5 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-lg font-medium mr-1">
               <span>{wordCount.toLocaleString()}w</span>
